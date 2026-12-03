@@ -1,0 +1,25 @@
+{
+  "alternativeHooks": [
+    "string (pain-led scroll stopper)",
+    "string (proof-first engineering hook)",
+    "string (concise product thesis)"
+  ],
+  "instagramCaption": "string (tagline + USP + CTA + link + hashtags)",
+  "linkedinAnnouncement": "string (problem + up to 3 implemented feature bullets + audience + link)",
+  "youtubeTitle": "string ({productName} Launch Film — {tagline})",
+  "youtubeDescription": "string (overview + key highlights + CTA link)",
+  "productHuntTagline": "string (<= 60 characters hard limit)",
+  "hashtags": [
+    "#ProductName",
+    "#ProductLaunch",
+    "#SaaS"
+  ],
+  "shortDescription": "string (<= 220 characters recommended)",
+  "thumbnailSpec": {
+    "aspectRatio": "16:9",
+    "resolution": "1920x1080",
+    "headline": "string",
+    "primaryColor": "#7C5CFF",
+    "secondaryColor": "#3B82F6"
+  }
+}

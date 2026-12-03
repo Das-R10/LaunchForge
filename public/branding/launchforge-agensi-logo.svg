@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Deep obsidian studio base -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080A14"/>
+      <stop offset="55%" stop-color="#0B1020"/>
+      <stop offset="100%" stop-color="#070911"/>
+    </linearGradient>
+
+    <!-- Soft ambient purple-to-blue studio depth -->
+    <radialGradient id="purpleGlow" cx="34%" cy="30%" r="58%">
+      <stop offset="0%" stop-color="#7C5CFF" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#5B45E8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#080A14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blueGlow" cx="72%" cy="68%" r="54%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.30"/>
+      <stop offset="60%" stop-color="#22D3EE" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#080A14" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Primary Forge Emblem gradients -->
+    <linearGradient id="wingLeft" x1="118" y1="96" x2="264" y2="332" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9F87FF"/>
+      <stop offset="50%" stop-color="#7C5CFF"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="wingRight" x1="230" y1="120" x2="394" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="55%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="forgeBase" x1="144" y1="318" x2="368" y2="356" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C5CFF"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="playCore" x1="208" y1="142" x2="344" y2="278" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E0EAFF"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="336" y1="78" x2="404" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="sparkGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed dark canvas -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" fill="url(#purpleGlow)"/>
+  <rect width="512" height="512" fill="url(#blueGlow)"/>
+
+  <!-- Subtle architectural grid ring behind emblem -->
+  <circle cx="256" cy="212" r="144" stroke="rgba(148,163,184,0.10)" stroke-width="1.5"/>
+  <circle cx="256" cy="212" r="108" stroke="rgba(124,92,255,0.16)" stroke-width="1.25" stroke-dasharray="6 8"/>
+
+  <!-- Emblem: Launch/Forge Anvil-Prism + Video Play Aperture + Creative Spark -->
+  <g filter="url(#softGlow)">
+    <!-- Left forged prism blade rising upward -->
+    <path d="M138 308 L184 114 C188 98 206 90 220 98 L278 132 L202 184 L184 308 Z" fill="url(#wingLeft)"/>
+
+    <!-- Right launch trajectory chevron enclosing the play core -->
+    <path d="M236 122 L380 202 C394 210 394 230 380 238 L224 326 L202 288 L322 220 L214 158 Z" fill="url(#wingRight)"/>
+  </g>
+
+  <!-- Crisp central Play triangle symbolizing video synthesis & transformation -->
+  <path d="M222 168 L314 220 L222 272 C214 276 205 270 205 261 L205 179 C205 170 214 164 222 168 Z" fill="url(#playCore)"/>
+
+  <!-- Tapered forge anvil beam anchoring the base -->
+  <path d="M148 334 L364 334 C370 334 374 342 368 347 L344 360 L168 360 L144 347 C138 342 142 334 148 334 Z" fill="url(#forgeBase)" opacity="0.95"/>
+
+  <!-- 4-point Creative AI Spark at upper-right trajectory apex -->
+  <g filter="url(#sparkGlow)">
+    <path d="M366 76 C369 102 374 107 400 110 C374 113 369 118 366 144 C363 118 358 113 332 110 C358 107 363 102 366 76 Z" fill="url(#sparkGrad)"/>
+    <circle cx="322" cy="84" r="4.5" fill="#A78BFA" opacity="0.9"/>
+  </g>
+
+  <!-- Crisp LaunchForge identity below emblem -->
+  <text
+    x="256"
+    y="428"
+    text-anchor="middle"
+    fill="#F8FAFC"
+    font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif"
+    font-size="40"
+    font-weight="800"
+    letter-spacing="5.5"
+  >LAUNCHFORGE</text>
+
+  <rect x="206" y="446" width="100" height="4" rx="2" fill="url(#forgeBase)"/>
+</svg>

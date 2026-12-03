@@ -1,0 +1,46 @@
+{
+  "autoSelection": {
+    "recommendedConceptKey": "cinematic-launch | problem-solution | fast-saas-showcase",
+    "visualStyle": "cinematic-dark | minimal-premium | modern-saas | high-energy-startup | corporate-enterprise",
+    "aspectRatio": "16:9 | 9:16 | 1:1",
+    "durationSec": 20,
+    "fps": 30
+  },
+  "concept": {
+    "conceptKey": "cinematic-launch | problem-solution | fast-saas-showcase",
+    "title": "string",
+    "rationale": "string",
+    "targetAudience": "string",
+    "hook": "string",
+    "script": "string",
+    "visualDirection": "string",
+    "cta": "string",
+    "estimatedDurationSec": 20
+  },
+  "title": "string (Storyboard Title + Duration)",
+  "audioMix": {
+    "voiceStyle": "natural editorial | confident technical",
+    "voiceVolume": 1.0,
+    "musicMood": "energetic-synth | cinematic-ambient | upbeat-tech | minimal-pulse",
+    "musicTempo": "slow | medium | fast",
+    "musicVolume": 0.24,
+    "musicFadeInSec": 0.8,
+    "musicFadeOutSec": 1.5
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "startSec": 0,
+      "durationSec": 3,
+      "narration": "string (~2.3 words/sec for durationSec)",
+      "onScreenText": "string (2-7 punchy words)",
+      "subText": "string (concise supporting line, never identical to onScreenText)",
+      "visualDescription": "string (exact scene framing, palette, and motion notes)",
+      "backgroundStyle": "charcoal-glow | violet-nebula | grid-depth | blue-pulse",
+      "animationType": "spring-up | kinetic-zoom | slide-left | glow-pulse | stagger-cards | fade-scale",
+      "transitionType": "crossfade | whip-slide | zoom-cut | iris-reveal | hard-cut",
+      "templateComponent": "TextAnimation | LogoReveal | ProductReveal | DashboardShowcase | FeatureHighlight | CTAEnding | CinematicBackground",
+      "assetRefs": []
+    }
+  ]
+}

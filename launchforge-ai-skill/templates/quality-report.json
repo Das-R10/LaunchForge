@@ -1,0 +1,18 @@
+{
+  "hookStrength": 0,
+  "productClarity": 0,
+  "visualVariety": 0,
+  "pacing": 0,
+  "brandConsistency": 0,
+  "ctaEffectiveness": 0,
+  "evidenceGrounding": 0,
+  "overallScore": 0,
+  "verdict": "launch-ready | needs-polish | weak",
+  "issues": [
+    "string (specific structural, copy, cliché, or timing defect found)"
+  ],
+  "recommendations": [
+    "string (actionable scene-level fix)"
+  ],
+  "evaluatedBy": "launchforge-7d-rubric-v2"
+}

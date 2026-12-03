@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: launchforge
+      POSTGRES_PASSWORD: launchforge_dev_password
+      POSTGRES_DB: launchforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./supabase/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+      - ./supabase/migrations/002_phase2_studio_upgrades.sql:/docker-entrypoint-initdb.d/002_phase2_studio_upgrades.sql:ro
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://launchforge:launchforge_dev_password@postgres:5432/launchforge
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      APP_AUTH_SECRET: ${APP_AUTH_SECRET:-local-docker-dev-secret-change-me}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      RENDER_WORKER_MODE: external
+      FFMPEG_PATH: ffmpeg
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - postgres
+
+  worker:
+    build: .
+    command: ["npm", "run", "worker"]
+    environment:
+      DATABASE_URL: postgresql://launchforge:launchforge_dev_password@postgres:5432/launchforge
+      APP_AUTH_SECRET: ${APP_AUTH_SECRET:-local-docker-dev-secret-change-me}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      FFMPEG_PATH: ffmpeg
+      REMOTION_CONCURRENCY: 2
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:

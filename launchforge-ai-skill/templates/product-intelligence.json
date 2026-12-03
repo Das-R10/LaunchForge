@@ -1,0 +1,46 @@
+{
+  "productName": "string (canonical product name from manual input, manifest, repo, or H1/title)",
+  "tagline": "string (crisp 1-line positioning <= 120 chars)",
+  "productOverview": "string (factual summary anchored in verified architecture/stack)",
+  "problemStatement": "string (concrete daily workflow pain solved for buyers)",
+  "targetAudience": "string (specific engineering, operator, or business role)",
+  "primaryTargetCustomer": "string (primary ICP)",
+  "mostCompellingFeature": "string (single highest-impact implemented feature)",
+  "buyerPersonas": [
+    {
+      "role": "string",
+      "painPoint": "string",
+      "desiredOutcome": "string"
+    }
+  ],
+  "coreFunctionality": [
+    {
+      "feature": "string (short feature name)",
+      "description": "string (what it actually does)",
+      "evidence": "string (exact citation: README section, file path, crawled URL/heading, or user brief)",
+      "status": "implemented | beta | roadmap"
+    }
+  ],
+  "uniqueSellingProposition": "string",
+  "differentiators": [
+    "string (evidence-backed differentiator)"
+  ],
+  "brandIdentity": {
+    "tone": "cinematic | bold | minimal | technical | playful | executive",
+    "visualAesthetic": "string",
+    "primaryColor": "#7C5CFF",
+    "secondaryColor": "#3B82F6",
+    "keywords": [
+      "string"
+    ]
+  },
+  "mainConversionObjective": "string (specific action + destination URL or repo)",
+  "recommendedMarketingAngles": [
+    {
+      "angle": "string",
+      "hook": "string (non-cliché scroll-stopper)",
+      "idealChannel": "string (e.g. LinkedIn & Product Hunt)"
+    }
+  ],
+  "roadmapVsImplementedNotes": "string (explicit summary of shipped vs unshipped/roadmap items)"
+}
