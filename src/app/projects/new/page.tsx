@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
+import { apiFetch } from "@/lib/api-client";
 import {
   AlertBanner,
   Button,
@@ -50,7 +51,7 @@ export default function NewAdvertisementPage() {
       const hasManual =
         description.trim() || targetAudience.trim() || keyFeatures.length > 0;
 
-      const res = await fetch("/api/projects", {
+      const res = await apiFetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { ProjectStageNav } from "@/components/layout/ProjectStageNav";
+import { apiFetch } from "@/lib/api-client";
 import {
   AlertBanner,
   Badge,
@@ -56,8 +57,8 @@ export default function RenderProgressPage() {
 
   const fetchJobs = useCallback(async () => {
     const [projRes, renderRes] = await Promise.all([
-      fetch(`/api/projects/${params.id}`).then((r) => r.json()),
-      fetch(`/api/projects/${params.id}/render`).then((r) => r.json()),
+      apiFetch(`/api/projects/${params.id}`).then((r) => r.json()),
+      apiFetch(`/api/projects/${params.id}/render`).then((r) => r.json()),
     ]);
     setProject(projRes.project || null);
     setJobs(renderRes.jobs || []);
@@ -83,7 +84,7 @@ export default function RenderProgressPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`/api/projects/${params.id}/render`, {
+      const res = await apiFetch(`/api/projects/${params.id}/render`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aspectRatio, fps }),
@@ -103,7 +104,7 @@ export default function RenderProgressPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await fetch(`/api/projects/${params.id}/render`, {
+      await apiFetch(`/api/projects/${params.id}/render`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ retryJobId }),

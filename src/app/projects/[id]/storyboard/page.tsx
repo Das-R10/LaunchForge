@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/primitives";
 import { AdComposition } from "@/remotion/AdComposition";
 import { buildAdCompositionProps } from "@/lib/remotion-props";
+import { apiFetch, resolveMediaUrl } from "@/lib/api-client";
 import { VISUAL_STYLE_THEMES } from "@/remotion/styles";
 import type {
   AnimationType,
@@ -89,7 +90,7 @@ export default function StoryboardEditorPage() {
     setProjectId(pid);
     if (!pid) return;
 
-    fetch(`/api/projects/${pid}`)
+    apiFetch(`/api/projects/${pid}`)
       .then((r) => r.json())
       .then((data) => {
         setProject(data.project || null);
@@ -205,7 +206,7 @@ export default function StoryboardEditorPage() {
     setSavedNotice(null);
     setError(null);
     try {
-      const res = await fetch(`/api/projects/${projectId}/storyboard`, {
+      const res = await apiFetch(`/api/projects/${projectId}/storyboard`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -258,7 +259,7 @@ export default function StoryboardEditorPage() {
       const ok = await saveStoryboardState();
       if (!ok) return;
 
-      const res = await fetch(`/api/projects/${projectId}/storyboard/scene`, {
+      const res = await apiFetch(`/api/projects/${projectId}/storyboard/scene`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -288,7 +289,7 @@ export default function StoryboardEditorPage() {
     setError(null);
     try {
       await saveStoryboardState();
-      const res = await fetch(`/api/projects/${projectId}/storyboard/quality`, {
+      const res = await apiFetch(`/api/projects/${projectId}/storyboard/quality`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ storyboardId: storyboard.id }),
@@ -310,7 +311,7 @@ export default function StoryboardEditorPage() {
     setGenerating(true);
     setError(null);
     try {
-      const res = await fetch(`/api/projects/${projectId}/storyboard`, {
+      const res = await apiFetch(`/api/projects/${projectId}/storyboard`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ targetDurationSec: 20, aspectRatio: "16:9" }),
@@ -350,6 +351,7 @@ export default function StoryboardEditorPage() {
       watermarked: false,
       scenes: [activeScene],
       assets,
+      resolveAssetUrl: (asset) => resolveMediaUrl(asset.public_url),
     });
   }, [project, activeScene, storyboard, report, assets]);
 

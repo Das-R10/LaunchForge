@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { ProjectStageNav } from "@/components/layout/ProjectStageNav";
+import { apiFetch } from "@/lib/api-client";
 import { AlertBanner, Badge, Button, Card } from "@/components/ui/primitives";
 import type { ProductIntelligenceReport, ProjectRecord } from "@/lib/types";
 
@@ -42,7 +43,7 @@ function IntelligenceContent() {
       setAnalyzing(true);
       setError(null);
       try {
-        const res = await fetch(`/api/projects/${params.id}/analyze`, {
+        const res = await apiFetch(`/api/projects/${params.id}/analyze`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ force }),
@@ -53,7 +54,7 @@ function IntelligenceContent() {
           return;
         }
         setAnalysis(data.analysis);
-        const refreshed = await fetch(`/api/projects/${params.id}`).then((r) =>
+        const refreshed = await apiFetch(`/api/projects/${params.id}`).then((r) =>
           r.json()
         );
         if (refreshed.project) setProject(refreshed.project);
@@ -67,7 +68,7 @@ function IntelligenceContent() {
   );
 
   useEffect(() => {
-    fetch(`/api/projects/${params.id}`)
+    apiFetch(`/api/projects/${params.id}`)
       .then((r) => r.json())
       .then((data) => {
         setProject(data.project || null);
@@ -89,7 +90,7 @@ function IntelligenceContent() {
           ? project.brand_kit.domain
           : "16:9");
 
-      const res = await fetch(`/api/projects/${params.id}/generate-ad`, {
+      const res = await apiFetch(`/api/projects/${params.id}/generate-ad`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aspectRatio }),

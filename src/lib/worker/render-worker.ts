@@ -5,10 +5,11 @@ import crypto from "crypto";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { dbQuery, dbQueryOne } from "@/lib/db/client";
-import { getServerEnv } from "@/lib/env";
+import { getProviderCapabilities, getServerEnv } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { buildAdCompositionProps } from "@/lib/remotion-props";
 import {
+  ensureStoredFileLocal,
   getLocalStorageRoot,
   resolveLocalStoragePath,
   saveStoredBuffer,
@@ -315,10 +316,27 @@ export async function executeRenderJob(
       0
     );
 
+    const visualAssets = assets.filter(
+      (a) =>
+        a.kind === "screenshot" ||
+        a.kind === "image" ||
+        a.kind === "logo" ||
+        a.kind === "thumbnail"
+    );
+    await Promise.all(
+      visualAssets.map((a) => ensureStoredFileLocal(a.storage_key).catch(() => null))
+    );
+
     assetServer = await startEphemeralAssetServer();
 
     const voiceAsset = assets.find((a) => a.kind === "voice");
     const musicAsset = assets.find((a) => a.kind === "music");
+    const localVoicePath = voiceAsset
+      ? await ensureStoredFileLocal(voiceAsset.storage_key)
+      : null;
+    const localMusicPath = musicAsset
+      ? await ensureStoredFileLocal(musicAsset.storage_key)
+      : null;
 
     await appendJobLog(
       renderJobId,
@@ -328,13 +346,13 @@ export async function executeRenderJob(
     );
 
     let mixedAudioPath: string | null = null;
-    if (voiceAsset || musicAsset) {
+    if (localVoicePath || localMusicPath) {
       mixedAudioPath = await mixAudioTracks({
         projectId: job.project_id,
         renderJobId: job.id,
         durationSec: totalDurationSec,
-        voicePath: voiceAsset ? resolveLocalStoragePath(voiceAsset.storage_key) : null,
-        musicPath: musicAsset ? resolveLocalStoragePath(musicAsset.storage_key) : null,
+        voicePath: localVoicePath,
+        musicPath: localMusicPath,
         voiceVolume: storyboard?.voice_volume ?? 1.0,
         musicVolume: storyboard?.music_volume ?? 0.25,
         musicFadeInSec: storyboard?.music_fade_in_sec ?? 0.8,
@@ -508,6 +526,12 @@ export async function executeRenderJob(
       thumbUrl = storedThumb.publicUrl;
     } catch {
       thumbUrl = null;
+    }
+
+    // Remove temporary local scratch artifacts in Supabase Storage mode so workers do not retain files locally
+    if (getProviderCapabilities().storageMode === "supabase") {
+      await fs.unlink(finalPath).catch(() => {});
+      await fs.unlink(thumbPath).catch(() => {});
     }
 
     const outputId = crypto.randomUUID();

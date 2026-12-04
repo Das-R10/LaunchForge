@@ -12,6 +12,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  absorbOAuthTokenFromHash,
+  apiFetch,
+  clearClientSessionToken,
+} from "@/lib/api-client";
 import { Button } from "@/components/ui/primitives";
 import type { UserRecord } from "@/lib/types";
 
@@ -35,7 +40,8 @@ export function StudioShell({
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me")
+    absorbOAuthTokenFromHash();
+    apiFetch("/api/auth/me")
       .then((r) => r.json())
       .then((data) => {
         if (!active) return;
@@ -55,7 +61,8 @@ export function StudioShell({
   }, [pathname, router]);
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    clearClientSessionToken();
     router.push("/auth");
   }
 

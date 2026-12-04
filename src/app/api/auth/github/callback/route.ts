@@ -2,18 +2,19 @@ import { NextResponse } from "next/server";
 import { getServerEnv } from "@/lib/env";
 import {
   createOrEnsureUser,
+  encryptSecret,
   getCurrentUser,
   setSessionCookie,
 } from "@/lib/auth/session";
 import { dbQuery } from "@/lib/db/client";
-import { encryptSecret } from "@/lib/auth/session";
 
 export async function GET(req: Request) {
   const env = getServerEnv();
+  const frontendBase = env.frontendUrl.replace(/\/+$/, "");
   const code = new URL(req.url).searchParams.get("code");
 
   if (!code || !env.githubClientId || !env.githubClientSecret) {
-    return NextResponse.redirect(`${env.appUrl}/auth?error=github_oauth_failed`);
+    return NextResponse.redirect(`${frontendBase}/auth?error=github_oauth_failed`);
   }
 
   try {
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
     });
     const tokenData = (await tokenRes.json()) as { access_token?: string };
     if (!tokenData.access_token) {
-      return NextResponse.redirect(`${env.appUrl}/auth?error=github_token_missing`);
+      return NextResponse.redirect(`${frontendBase}/auth?error=github_token_missing`);
     }
 
     const ghUserRes = await fetch("https://api.github.com/user", {
@@ -53,7 +54,7 @@ export async function GET(req: Request) {
         `UPDATE users SET github_username = $1, github_token_encrypted = $2, updated_at = NOW() WHERE id = $3`,
         [ghUser.login, encryptSecret(tokenData.access_token), currentUser.id]
       );
-      return NextResponse.redirect(`${env.appUrl}/dashboard?github=connected`);
+      return NextResponse.redirect(`${frontendBase}/dashboard?github=connected`);
     }
 
     const email = ghUser.email || `${ghUser.login}@users.noreply.github.com`;
@@ -66,9 +67,14 @@ export async function GET(req: Request) {
       githubToken: tokenData.access_token,
     });
 
-    await setSessionCookie(user.id, user.email);
-    return NextResponse.redirect(`${env.appUrl}/dashboard`);
+    const sessionToken = await setSessionCookie(user.id, user.email);
+    const isCrossOrigin =
+      env.frontendUrl.replace(/\/+$/, "") !== env.apiBaseUrl.replace(/\/+$/, "");
+    const targetUrl = isCrossOrigin
+      ? `${frontendBase}/dashboard#lf_token=${encodeURIComponent(sessionToken)}`
+      : `${frontendBase}/dashboard`;
+    return NextResponse.redirect(targetUrl);
   } catch {
-    return NextResponse.redirect(`${env.appUrl}/auth?error=github_oauth_error`);
+    return NextResponse.redirect(`${frontendBase}/auth?error=github_oauth_error`);
   }
 }

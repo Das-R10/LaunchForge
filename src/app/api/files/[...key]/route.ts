@@ -2,7 +2,10 @@ import fs from "fs";
 import fsp from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
-import { resolveLocalStoragePath } from "@/lib/storage/adapter";
+import {
+  getSupabasePublicUrl,
+  resolveLocalStoragePath,
+} from "@/lib/storage/adapter";
 
 function mimeFromExt(filePath: string): string {
   const ext = path.extname(filePath).toLowerCase();
@@ -38,6 +41,10 @@ export async function GET(
 
     const stat = await fsp.stat(filePath).catch(() => null);
     if (!stat || !stat.isFile()) {
+      const sbUrl = getSupabasePublicUrl(storageKey);
+      if (sbUrl) {
+        return NextResponse.redirect(sbUrl, 307);
+      }
       return NextResponse.json({ error: "File not found" }, { status: 404 });
     }
 
@@ -68,11 +75,43 @@ export async function GET(
         }
         const chunkSize = end - start + 1;
         const stream = fs.createReadStream(filePath, { start, end });
+        let closed = false;
         const readable = new ReadableStream({
           start(controller) {
-            stream.on("data", (chunk) => controller.enqueue(chunk));
-            stream.on("end", () => controller.close());
-            stream.on("error", (err) => controller.error(err));
+            stream.on("data", (chunk) => {
+              if (!closed) {
+                try {
+                  controller.enqueue(chunk);
+                } catch {
+                  closed = true;
+                  stream.destroy();
+                }
+              }
+            });
+            stream.on("end", () => {
+              if (!closed) {
+                closed = true;
+                try {
+                  controller.close();
+                } catch {
+                  // ignore already closed
+                }
+              }
+            });
+            stream.on("error", (err) => {
+              if (!closed) {
+                closed = true;
+                try {
+                  controller.error(err);
+                } catch {
+                  // ignore already closed
+                }
+              }
+            });
+          },
+          cancel() {
+            closed = true;
+            stream.destroy();
           },
         });
         return new NextResponse(readable, {

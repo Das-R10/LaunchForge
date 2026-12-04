@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.env.*.local
+data/pgdata
+storage
+skill-build
+launchforge-ai-skill
+launchforge-ai-agensi.zip
+public/branding
+npm-debug.log*

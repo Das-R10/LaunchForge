@@ -7,6 +7,7 @@ import { Player } from "@remotion/player";
 import { Film, Layers, Play } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { ProjectStageNav } from "@/components/layout/ProjectStageNav";
+import { apiFetch, resolveMediaUrl } from "@/lib/api-client";
 import { AlertBanner, Badge, Button, Card, Select } from "@/components/ui/primitives";
 import { AdComposition } from "@/remotion/AdComposition";
 import { buildAdCompositionProps } from "@/lib/remotion-props";
@@ -38,7 +39,7 @@ export default function VideoPreviewPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`/api/projects/${params.id}`)
+    apiFetch(`/api/projects/${params.id}`)
       .then((r) => r.json())
       .then((data) => {
         setProject(data.project || null);
@@ -73,6 +74,7 @@ export default function VideoPreviewPage() {
       watermarked: false,
       scenes,
       assets,
+      resolveAssetUrl: (asset) => resolveMediaUrl(asset.public_url),
     });
   }, [project, report, aspectRatio, visualStyle, musicVolume, voiceVolume, scenes, assets]);
 
@@ -90,7 +92,7 @@ export default function VideoPreviewPage() {
     setStartingRender(true);
     setError(null);
     try {
-      const res = await fetch(`/api/projects/${params.id}/render`, {
+      const res = await apiFetch(`/api/projects/${params.id}/render`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aspectRatio, fps, visualStyle }),

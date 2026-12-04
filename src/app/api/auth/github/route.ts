@@ -13,7 +13,7 @@ export async function GET() {
     );
   }
 
-  const redirectUri = `${env.appUrl}/api/auth/github/callback`;
+  const redirectUri = `${env.apiBaseUrl.replace(/\/+$/, "")}/api/auth/github/callback`;
   const url = new URL("https://github.com/login/oauth/authorize");
   url.searchParams.set("client_id", env.githubClientId);
   url.searchParams.set("redirect_uri", redirectUri);

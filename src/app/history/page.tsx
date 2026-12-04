@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Download, Film, Plus, Trash2 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { Badge, Button, Card, Input } from "@/components/ui/primitives";
+import { apiFetch, resolveMediaUrl } from "@/lib/api-client";
 import { formatRelativeDate, statusLabel } from "@/lib/utils";
 
 interface HistoryProject {
@@ -28,7 +29,7 @@ export default function MyProjectsPage() {
 
   async function load() {
     setLoading(true);
-    const res = await fetch("/api/projects");
+    const res = await apiFetch("/api/projects");
     const data = await res.json();
     setProjects(data.projects || []);
     setLoading(false);
@@ -39,7 +40,7 @@ export default function MyProjectsPage() {
   }, []);
 
   async function handleDelete(id: string) {
-    await fetch(`/api/projects/${id}`, { method: "DELETE" });
+    await apiFetch(`/api/projects/${id}`, { method: "DELETE" });
     setProjects((prev) => prev.filter((p) => p.id !== id));
   }
 
@@ -90,7 +91,7 @@ export default function MyProjectsPage() {
                       {p.preview_thumbnail_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={p.preview_thumbnail_url}
+                          src={resolveMediaUrl(p.preview_thumbnail_url)}
                           alt={p.name}
                           className="w-full h-full object-cover object-top"
                         />
@@ -126,7 +127,7 @@ export default function MyProjectsPage() {
                       </Button>
                     </Link>
                     {p.latest_download_url ? (
-                      <a href={`${p.latest_download_url}?download=1`} download>
+                      <a href={`${resolveMediaUrl(p.latest_download_url)}?download=1`} download>
                         <Button size="sm">
                           <Download className="h-3.5 w-3.5" /> Download
                         </Button>

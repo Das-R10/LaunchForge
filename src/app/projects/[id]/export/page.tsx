@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { ProjectStageNav } from "@/components/layout/ProjectStageNav";
+import { apiFetch, resolveMediaUrl } from "@/lib/api-client";
 import { AlertBanner, Badge, Button, Card } from "@/components/ui/primitives";
 import { formatBytes, formatRelativeDate } from "@/lib/utils";
 import type { ProjectRecord } from "@/lib/types";
@@ -52,7 +53,7 @@ export default function ExportAndCampaignPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`/api/projects/${params.id}`)
+    apiFetch(`/api/projects/${params.id}`)
       .then((r) => r.json())
       .then((data) => {
         setProject(data.project || null);
@@ -65,7 +66,7 @@ export default function ExportAndCampaignPage() {
     setGeneratingCopy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/projects/${params.id}/campaign`, {
+      const res = await apiFetch(`/api/projects/${params.id}/campaign`, {
         method: "POST",
       });
       const data = await res.json();
@@ -123,8 +124,8 @@ export default function ExportAndCampaignPage() {
                 <Card key={out.id} className="p-5 space-y-4">
                   <video
                     controls
-                    poster={out.thumbnail_url || undefined}
-                    src={out.download_url}
+                    poster={out.thumbnail_url ? resolveMediaUrl(out.thumbnail_url) : undefined}
+                    src={resolveMediaUrl(out.download_url)}
                     className="w-full rounded-xl bg-black border border-white/10 max-h-[360px]"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -144,7 +145,7 @@ export default function ExportAndCampaignPage() {
                       </div>
                     </div>
 
-                    <a href={`${out.download_url}?download=1`} download>
+                    <a href={`${resolveMediaUrl(out.download_url)}?download=1`} download>
                       <Button>
                         <Download className="h-4 w-4" /> Download MP4
                       </Button>

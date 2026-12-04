@@ -18,17 +18,34 @@ const globalForDb = globalThis as unknown as {
   __launchforgeDb?: Promise<DbAdapter>;
 };
 
+function shouldUseSsl(connectionString: string): boolean {
+  try {
+    const parsed = new URL(connectionString);
+    const sslMode = parsed.searchParams.get("sslmode");
+    if (sslMode === "disable") return false;
+    if (sslMode === "require" || sslMode === "verify-ca" || sslMode === "verify-full") {
+      return true;
+    }
+    const host = parsed.hostname.toLowerCase();
+    return host !== "localhost" && host !== "127.0.0.1" && !host.endsWith(".local");
+  } catch {
+    return connectionString.includes("supabase") || !connectionString.includes("localhost");
+  }
+}
+
 async function initializeDb(): Promise<DbAdapter> {
   const env = getServerEnv();
 
   if (env.databaseUrl) {
+    const useSsl = shouldUseSsl(env.databaseUrl);
     const pool = new Pool({
       connectionString: env.databaseUrl,
       max: 10,
       idleTimeoutMillis: 30_000,
+      ssl: useSsl ? { rejectUnauthorized: false } : undefined,
     });
     await pool.query(CORE_SCHEMA_SQL);
-    logger.info("Connected to PostgreSQL database");
+    logger.info("Connected to PostgreSQL database", { ssl: useSsl });
     return {
       mode: "postgres",
       query: async <T = Record<string, unknown>>(
@@ -42,6 +59,12 @@ async function initializeDb(): Promise<DbAdapter> {
   }
 
   const isTestEnv = Boolean(process.env.VITEST);
+  if (env.requirePostgres && !isTestEnv) {
+    throw new Error(
+      "DATABASE_URL is required when REQUIRE_POSTGRES=true (production deployments cannot fall back to ephemeral PGlite)."
+    );
+  }
+
   const dataDir = path.resolve(process.cwd(), "data", "pgdata");
   if (!isTestEnv) {
     fs.mkdirSync(dataDir, { recursive: true });

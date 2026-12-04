@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowRight, Check, RefreshCw, Sparkles } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { ProjectStageNav } from "@/components/layout/ProjectStageNav";
+import { apiFetch } from "@/lib/api-client";
 import {
   AlertBanner,
   Badge,
@@ -41,7 +42,7 @@ export default function CreativeConceptsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`/api/projects/${params.id}`)
+    apiFetch(`/api/projects/${params.id}`)
       .then((r) => r.json())
       .then((data) => {
         setProject(data.project || null);
@@ -53,7 +54,7 @@ export default function CreativeConceptsPage() {
     setGenerating(true);
     setError(null);
     try {
-      const res = await fetch(`/api/projects/${params.id}/concepts`, {
+      const res = await apiFetch(`/api/projects/${params.id}/concepts`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ preferredDurationSec: duration }),
@@ -73,13 +74,13 @@ export default function CreativeConceptsPage() {
     setBuildingStoryboard(conceptId);
     setError(null);
     try {
-      await fetch(`/api/projects/${params.id}/concepts`, {
+      await apiFetch(`/api/projects/${params.id}/concepts`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ conceptId }),
       });
 
-      const sbRes = await fetch(`/api/projects/${params.id}/storyboard`, {
+      const sbRes = await apiFetch(`/api/projects/${params.id}/storyboard`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

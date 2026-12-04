@@ -3,13 +3,14 @@
 import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { StudioShell } from "@/components/layout/StudioShell";
+import { apiFetch } from "@/lib/api-client";
 
 export default function ProjectIndexRedirectPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
 
   useEffect(() => {
-    fetch(`/api/projects/${params.id}`)
+    apiFetch(`/api/projects/${params.id}`)
       .then((r) => r.json())
       .then((data) => {
         const status = data?.project?.status;

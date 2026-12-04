@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { AlertBanner, Badge, Button, Card } from "@/components/ui/primitives";
+import { apiFetch, resolveMediaUrl } from "@/lib/api-client";
 import { formatRelativeDate } from "@/lib/utils";
 
 interface DashboardProject {
@@ -58,7 +59,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/projects")
+    apiFetch("/api/projects")
       .then((r) => r.json())
       .then((projData) => {
         setProjects(projData.projects || []);
@@ -71,7 +72,7 @@ export default function DashboardPage() {
     setCreatingDemo(true);
     setError(null);
     try {
-      const res = await fetch("/api/projects/demo", { method: "POST" });
+      const res = await apiFetch("/api/projects/demo", { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Could not create sample project");
@@ -210,7 +211,7 @@ export default function DashboardPage() {
                       {p.preview_thumbnail_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={p.preview_thumbnail_url}
+                          src={resolveMediaUrl(p.preview_thumbnail_url)}
                           alt={p.name}
                           className="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300"
                         />
@@ -254,7 +255,7 @@ export default function DashboardPage() {
                           </Link>
                           {p.latest_download_url ? (
                             <a
-                              href={`${p.latest_download_url}?download=1`}
+                              href={`${resolveMediaUrl(p.latest_download_url)}?download=1`}
                               download
                             >
                               <Button size="sm" title="Download MP4">

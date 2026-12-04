@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { ProjectStageNav } from "@/components/layout/ProjectStageNav";
+import { apiFetch, resolveMediaUrl } from "@/lib/api-client";
 import {
   AlertBanner,
   Badge,
@@ -45,7 +46,7 @@ export default function VoiceAndMediaPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadWorkspace = useCallback(async () => {
-    const res = await fetch(`/api/projects/${params.id}`);
+    const res = await apiFetch(`/api/projects/${params.id}`);
     const data = await res.json();
     setProject(data.project || null);
     setAssets(data.assets || []);
@@ -72,7 +73,7 @@ export default function VoiceAndMediaPage() {
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`/api/projects/${params.id}/assets/auto`, {
+      const res = await apiFetch(`/api/projects/${params.id}/assets/auto`, {
         method: "POST",
       });
       const data = await res.json();
@@ -96,7 +97,7 @@ export default function VoiceAndMediaPage() {
         .split(/[\n,]/)
         .map((s) => s.trim())
         .filter(Boolean);
-      const res = await fetch(`/api/projects/${params.id}/screenshots`, {
+      const res = await apiFetch(`/api/projects/${params.id}/screenshots`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -128,7 +129,7 @@ export default function VoiceAndMediaPage() {
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`/api/projects/${params.id}/assets`, {
+      const res = await apiFetch(`/api/projects/${params.id}/assets`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...payload }),
@@ -155,7 +156,7 @@ export default function VoiceAndMediaPage() {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("kind", uploadKind);
-      const res = await fetch(`/api/projects/${params.id}/assets`, {
+      const res = await apiFetch(`/api/projects/${params.id}/assets`, {
         method: "POST",
         body: fd,
       });
@@ -173,7 +174,7 @@ export default function VoiceAndMediaPage() {
   }
 
   async function handleDeleteAsset(assetId: string) {
-    await fetch(`/api/projects/${params.id}/assets?assetId=${assetId}`, {
+    await apiFetch(`/api/projects/${params.id}/assets?assetId=${assetId}`, {
       method: "DELETE",
     });
     setAssets((prev) => prev.filter((a) => a.id !== assetId));
@@ -403,20 +404,20 @@ export default function VoiceAndMediaPage() {
                   {asset.mime_type.startsWith("image/") ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={asset.public_url}
+                      src={resolveMediaUrl(asset.public_url)}
                       alt={asset.name}
                       className="w-full h-36 object-cover object-top rounded-lg border border-white/10"
                     />
                   ) : null}
 
                   {asset.mime_type.startsWith("audio/") ? (
-                    <audio controls src={asset.public_url} className="w-full h-9" />
+                    <audio controls src={resolveMediaUrl(asset.public_url)} className="w-full h-9" />
                   ) : null}
 
                   {asset.mime_type.startsWith("video/") ? (
                     <video
                       controls
-                      src={asset.public_url}
+                      src={resolveMediaUrl(asset.public_url)}
                       className="w-full h-36 object-cover rounded-lg"
                     />
                   ) : null}

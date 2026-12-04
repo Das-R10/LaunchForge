@@ -4,6 +4,11 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Clapperboard, Github, Lock, Mail, User } from "lucide-react";
+import {
+  apiFetch,
+  apiUrl,
+  setClientSessionToken,
+} from "@/lib/api-client";
 import { AlertBanner, Button, Card, Input } from "@/components/ui/primitives";
 
 function AuthForm() {
@@ -27,7 +32,7 @@ function AuthForm() {
       const endpoint = mode === "signup" ? "/api/auth/signup" : "/api/auth/login";
       const payload =
         mode === "signup" ? { name, email, password } : { email, password };
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -36,6 +41,9 @@ function AuthForm() {
       if (!res.ok) {
         setError(data.error || "Authentication failed");
         return;
+      }
+      if (data.sessionToken) {
+        setClientSessionToken(data.sessionToken);
       }
       router.push(nextPath);
       router.refresh();
@@ -164,7 +172,7 @@ function AuthForm() {
             </div>
           </div>
 
-          <a href="/api/auth/github" className="block">
+          <a href={apiUrl("/api/auth/github")} className="block">
             <Button type="button" variant="secondary" className="w-full">
               <Github className="h-4 w-4" />
               Continue with GitHub (Private Repos)

@@ -1,3 +1,5 @@
+export type DeployRole = "all" | "frontend" | "api" | "worker";
+
 export interface ProviderCapabilities {
   databaseMode: "postgres" | "pglite-local";
   authMode: "supabase" | "local-session";
@@ -12,17 +14,58 @@ export interface ProviderCapabilities {
   githubTokenConfigured: boolean;
 }
 
+function normalizeOrigin(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).origin;
+  } catch {
+    return rawUrl.replace(/\/+$/, "");
+  }
+}
+
 export function getServerEnv() {
+  const frontendUrl =
+    process.env.FRONTEND_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    "http://localhost:3000";
+
+  const apiBaseUrl =
+    process.env.API_BASE_URL?.trim() ||
+    process.env.NEXT_PUBLIC_API_URL?.trim() ||
+    frontendUrl;
+
+  const rawRole = (process.env.DEPLOY_ROLE?.trim() || "all") as DeployRole;
+  const deployRole: DeployRole = ["all", "frontend", "api", "worker"].includes(rawRole)
+    ? rawRole
+    : "all";
+
+  const rawCors = process.env.CORS_ALLOWED_ORIGINS?.trim() || "";
+  const corsOrigins = new Set<string>(
+    rawCors
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map(normalizeOrigin)
+  );
+  if (frontendUrl) {
+    corsOrigins.add(normalizeOrigin(frontendUrl));
+  }
+
   return {
-    appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+    deployRole,
+    appUrl: frontendUrl,
+    frontendUrl,
+    apiBaseUrl,
+    corsAllowedOrigins: Array.from(corsOrigins),
     authSecret:
       process.env.APP_AUTH_SECRET ||
       "launchforge-local-dev-signing-secret-change-in-production",
     databaseUrl: process.env.DATABASE_URL?.trim() || "",
+    requirePostgres: process.env.REQUIRE_POSTGRES?.trim() === "true",
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "",
     supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || "",
     supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "",
     supabaseBucket: process.env.SUPABASE_STORAGE_BUCKET?.trim() || "launchforge-assets",
+    storageStrict: process.env.STORAGE_STRICT?.trim() === "true",
     openaiApiKey: process.env.OPENAI_API_KEY?.trim() || "",
     openaiBaseUrl: process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1",
     openaiModel: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
@@ -44,7 +87,10 @@ export function getServerEnv() {
 
 export function getProviderCapabilities(): ProviderCapabilities {
   const env = getServerEnv();
-  const hasSupabase = Boolean(
+  const hasSupabaseStorage = Boolean(
+    env.supabaseUrl && env.supabaseServiceRoleKey
+  );
+  const hasSupabaseAuth = Boolean(
     env.supabaseUrl && env.supabaseAnonKey && env.supabaseServiceRoleKey
   );
   const hasOpenAI = Boolean(env.openaiApiKey);
@@ -55,8 +101,8 @@ export function getProviderCapabilities(): ProviderCapabilities {
 
   return {
     databaseMode: env.databaseUrl ? "postgres" : "pglite-local",
-    authMode: hasSupabase ? "supabase" : "local-session",
-    storageMode: hasSupabase ? "supabase" : "local-disk",
+    authMode: hasSupabaseAuth ? "supabase" : "local-session",
+    storageMode: hasSupabaseStorage ? "supabase" : "local-disk",
     aiMode: hasOpenAI ? "openai" : "local-fallback",
     imageMode: hasOpenAI ? "openai" : "local-procedural",
     voiceMode: hasOpenAI

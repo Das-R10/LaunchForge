@@ -1,0 +1,118 @@
+# Render Blueprint — LaunchForge AI Backend API + Persistent Remotion Worker
+# Deploy via Render Dashboard -> Blueprints, then fill in sync: false secrets.
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. Backend API Web Service (Next.js /api/* + GitHub/Web Ingest + Job Queue)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: launchforge-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: npm run start:api
+    plan: starter
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DEPLOY_ROLE
+        value: api
+      - key: RENDER_WORKER_MODE
+        value: external
+      - key: REQUIRE_POSTGRES
+        value: "true"
+      - key: STORAGE_STRICT
+        value: "true"
+      - key: FFMPEG_PATH
+        value: ffmpeg
+      - key: PLAYWRIGHT_CHROME_PATH
+        value: /usr/bin/chromium
+      - key: SUPABASE_STORAGE_BUCKET
+        value: launchforge-assets
+      - key: OPENAI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_IMAGE_MODEL
+        value: gpt-image-1
+      - key: OPENAI_TTS_MODEL
+        value: tts-1
+      # Populate these secrets in Render Dashboard:
+      - key: FRONTEND_URL
+        sync: false # e.g. https://launchforge.netlify.app
+      - key: API_BASE_URL
+        sync: false # e.g. https://launchforge-api.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # e.g. https://launchforge.netlify.app
+      - key: APP_AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Supabase PostgreSQL URI (pooler / direct with sslmode=require)
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: REPLICATE_API_TOKEN
+        sync: false
+      - key: RUNWAY_API_KEY
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # 2. Persistent Video Rendering Worker (Remotion + Chromium + FFmpeg)
+  # ---------------------------------------------------------------------------
+  - type: worker
+    name: launchforge-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: npm run worker
+    # Standard plan (2GB RAM) recommended for 1080p headless Chromium Remotion renders
+    plan: standard
+    autoDeploy: true
+    envVars:
+      - key: DEPLOY_ROLE
+        value: worker
+      - key: RENDER_WORKER_MODE
+        value: external
+      - key: REQUIRE_POSTGRES
+        value: "true"
+      - key: STORAGE_STRICT
+        value: "true"
+      - key: REMOTION_CONCURRENCY
+        value: "2"
+      - key: FFMPEG_PATH
+        value: ffmpeg
+      - key: PLAYWRIGHT_CHROME_PATH
+        value: /usr/bin/chromium
+      - key: REMOTION_CHROME_EXECUTABLE
+        value: /usr/bin/chromium
+      - key: SUPABASE_STORAGE_BUCKET
+        value: launchforge-assets
+      - key: DATABASE_URL
+        sync: false # Must match launchforge-api Supabase PostgreSQL URI
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: REPLICATE_API_TOKEN
+        sync: false
+      - key: RUNWAY_API_KEY
+        sync: false

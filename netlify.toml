@@ -1,0 +1,21 @@
+# Netlify Configuration — LaunchForge AI Frontend
+# Serves Next.js App Router UI pages only. All backend API routes,
+# Playwright screenshots, and Remotion/FFmpeg rendering run on Render.
+
+[build]
+  command = "npm run build:frontend"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  DEPLOY_ROLE = "frontend"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"

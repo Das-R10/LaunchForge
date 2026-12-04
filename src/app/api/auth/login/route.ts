@@ -42,13 +42,14 @@ export async function POST(req: Request) {
       );
     }
 
-    await setSessionCookie(row.id, row.email);
+    const sessionToken = await setSessionCookie(row.id, row.email);
     return NextResponse.json({
       user: {
         id: row.id,
         email: row.email,
         name: row.name,
       },
+      sessionToken,
     });
   } catch (err) {
     return handleApiError(err, "auth/login");

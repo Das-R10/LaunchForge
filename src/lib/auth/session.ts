@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 import { getServerEnv, getProviderCapabilities } from "@/lib/env";
 import { dbQueryOne, dbQuery } from "@/lib/db/client";
@@ -117,27 +117,56 @@ export function verifySessionToken(token: string): SessionPayload | null {
   }
 }
 
-export async function setSessionCookie(userId: string, email: string) {
-  const token = signSessionToken(userId, email);
-  const cookieStore = await cookies();
-  const isHttps = getServerEnv().appUrl.startsWith("https://");
-  cookieStore.set(SESSION_COOKIE_NAME, token, {
+function getCookieSecurityOptions() {
+  const env = getServerEnv();
+  const isHttps =
+    env.frontendUrl.startsWith("https://") || env.apiBaseUrl.startsWith("https://");
+
+  let isCrossOrigin = false;
+  try {
+    isCrossOrigin =
+      new URL(env.frontendUrl).origin !== new URL(env.apiBaseUrl).origin;
+  } catch {
+    isCrossOrigin = env.frontendUrl !== env.apiBaseUrl;
+  }
+
+  return {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: (isCrossOrigin && isHttps ? "none" : "lax") as "none" | "lax",
     secure: isHttps,
     path: "/",
+  };
+}
+
+export async function setSessionCookie(userId: string, email: string): Promise<string> {
+  const token = signSessionToken(userId, email);
+  const cookieStore = await cookies();
+  const opts = getCookieSecurityOptions();
+  cookieStore.set(SESSION_COOKIE_NAME, token, {
+    ...opts,
     maxAge: SESSION_TTL_SECONDS,
   });
+  return token;
 }
 
 export async function clearSessionCookie() {
   const cookieStore = await cookies();
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  const opts = getCookieSecurityOptions();
+  cookieStore.set(SESSION_COOKIE_NAME, "", {
+    ...opts,
+    maxAge: 0,
+  });
 }
 
 export async function getCurrentUser(): Promise<UserRecord | null> {
+  const headerStore = await headers();
+  const authHeader = headerStore.get("authorization") || "";
+  const bearerToken = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : null;
+
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  const cookieToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const caps = getProviderCapabilities();
 
   if (caps.authMode === "supabase") {
@@ -157,6 +186,7 @@ export async function getCurrentUser(): Promise<UserRecord | null> {
     }
   }
 
+  const token = bearerToken || cookieToken;
   if (!token) return null;
   const payload = verifySessionToken(token);
   if (!payload) return null;

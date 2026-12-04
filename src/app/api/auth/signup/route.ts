@@ -46,8 +46,8 @@ export async function POST(req: Request) {
       authProvider: "email",
     });
 
-    await setSessionCookie(user.id, user.email);
-    return NextResponse.json({ user }, { status: 201 });
+    const sessionToken = await setSessionCookie(user.id, user.email);
+    return NextResponse.json({ user, sessionToken }, { status: 201 });
   } catch (err) {
     return handleApiError(err, "auth/signup");
   }
