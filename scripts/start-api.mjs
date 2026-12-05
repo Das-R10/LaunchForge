@@ -1,7 +1,7 @@
 import { spawn } from "child_process";
 
 const port = process.env.PORT || "10000";
-const host = process.env.HOSTNAME || "0.0.0.0";
+const host = process.env.BIND_HOST || "0.0.0.0";
 
 const child = spawn(
   process.execPath,
