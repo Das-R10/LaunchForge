@@ -1,10 +1,11 @@
-node_modules/
-.next/
+/node_modules/
+/.next/
 .env
 .env.local
-data/
-storage/
-out/
-dist/
+.env.*.local
+/data/
+/storage/
+/out/
+/dist/
 *.tsbuildinfo
 next-env.d.ts

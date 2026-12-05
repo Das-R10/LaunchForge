@@ -104,6 +104,16 @@ describe("Split Deployment Architecture (Netlify + Render + Supabase)", () => {
     expect(deploymentDoc).toContain("Render");
     expect(deploymentDoc).toContain("Supabase");
 
+    const pkgJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    expect(pkgJson.dependencies["@tailwindcss/postcss"]).toBeTruthy();
+    expect(pkgJson.dependencies.tailwindcss).toBeTruthy();
+    expect(pkgJson.dependencies.tsx).toBeTruthy();
+    expect(pkgJson.dependencies.typescript).toBeTruthy();
+
+    const gitignore = fs.readFileSync(path.join(root, ".gitignore"), "utf8");
+    expect(gitignore).toContain("/storage/");
+    expect(gitignore.split(/\r?\n/).some((line) => line.trim() === "storage/")).toBe(false);
+
     const dbCheck = await dbQuery<{ ok: number }>("SELECT 1 AS ok");
     expect(dbCheck[0]?.ok).toBe(1);
   });

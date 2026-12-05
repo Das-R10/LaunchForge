@@ -2,7 +2,6 @@
 # and Render Persistent Video Worker (launchforge-worker).
 FROM node:22-bookworm-slim AS base
 
-ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PLAYWRIGHT_CHROME_PATH=/usr/bin/chromium
 ENV REMOTION_CHROME_EXECUTABLE=/usr/bin/chromium
@@ -36,16 +35,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Install dependencies (includes tsx for the worker and Next/Remotion packages)
+# Install all dependencies before setting NODE_ENV=production so Tailwind/PostCSS,
+# TypeScript, and tsx (worker runtime) are guaranteed available for build & worker execution
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN npm ci --include=dev
 
 # Copy application source
 COPY . .
 
 # Build Next.js server artifacts for API routes
-RUN DEPLOY_ROLE=api npm run build
+ENV DEPLOY_ROLE=api
+RUN npm run build
 
+ENV NODE_ENV=production
 EXPOSE 10000
 
 # Default command runs the Render Web Service API; render.yaml overrides for worker
